@@ -1,4 +1,10 @@
-// Fikstür, Maç Simülasyonu ve Lig Mantığı
+// Fikstür, Büyük/Anadolu Takım Olasılık Motoru ve Lig Mantığı
+const BIG_FOUR = ["gs", "fb", "bjk", "ts"];
+
+function isBigClub(teamId) {
+  return BIG_FOUR.includes(teamId);
+}
+
 function buildRoundRobinFixtures(teams) {
   const ids = teams.map(t => t.id);
   const n = ids.length;
@@ -24,6 +30,57 @@ function buildRoundRobinFixtures(teams) {
   return rounds;
 }
 
+// Taktik bonus/dezavantaj hesabı
+function getTacticModifier(tactics) {
+  if (!tactics) return { atkMod: 0, defMod: 0, winBonus: 0, cardRisk: 0 };
+  const s = tactics.strategy;     // 1-10
+  const a = tactics.aggression;   // 1-10
+  const inten = tactics.intensity;// 1-10
+
+  // Dengeli-hücum avantaj, aşırı uçlar risk getirir
+  const atkMod = (s - 5) * 0.02 + (inten - 5) * 0.015;
+  const defMod = (5 - s) * 0.018 + (a - 5) * 0.01;
+  let winBonus = 0;
+
+  if (s >= 6 && s <= 8) winBonus += 0.04;
+  if (s >= 9) winBonus -= 0.03; // Çok açık verirse kontra yer
+  if (s <= 2) winBonus -= 0.04; // Aşırı defansta gol bulamaz
+  if (inten >= 7) winBonus += 0.04;
+  if (inten <= 3) winBonus -= 0.04;
+  if (a >= 8) winBonus -= 0.02; // Çok agresifse kart/penaltı riski
+
+  return { atkMod, defMod, winBonus, cardRisk: (a - 5) * 0.004 };
+}
+
+// Büyük takım vs Anadolu takımı kazanma ihtimali (İç saha %80, Deplasman %70 + Taktik)
+function calculateWinProbability(homeTeam, awayTeam, userTeamId, userTactics) {
+  const hBig = isBigClub(homeTeam.id);
+  const aBig = isBigClub(awayTeam.id);
+
+  let homeWinProb = 0.45; // Varsayılan denk maç
+
+  if (hBig && !aBig) {
+    homeWinProb = 0.80; // Büyük takım iç sahada Anadolu'ya karşı %80
+  } else if (!hBig && aBig) {
+    homeWinProb = 0.30; // Büyük takım deplasmanda Anadolu'ya karşı %70 -> Ev sahibi %30
+  } else if (hBig && aBig) {
+    homeWinProb = 0.48; // Derbi
+  } else {
+    // Anadolu takımları arası güç farkı
+    const diff = (homeTeam.strength || 72) - (awayTeam.strength || 72);
+    homeWinProb = Math.min(0.68, Math.max(0.28, 0.45 + diff * 0.015));
+  }
+
+  // Kullanıcı taktiğini uygula
+  if (homeTeam.id === userTeamId) {
+    homeWinProb += getTacticModifier(userTactics).winBonus;
+  } else if (awayTeam.id === userTeamId) {
+    homeWinProb -= getTacticModifier(userTactics).winBonus;
+  }
+
+  return Math.min(0.92, Math.max(0.08, homeWinProb));
+}
+
 function getTeamPower(team, tactics) {
   const xi = team.players.filter(p => p.role === "xi" && p.injured === 0 && p.suspended === 0);
   if (xi.length === 0) return team.strength - 15;
@@ -34,34 +91,33 @@ function getTeamPower(team, tactics) {
     form += p.form - p.fatigue * 0.4;
   });
   let base = ((atk + def) / (xi.length * 2)) + (form / xi.length - 70) * 0.2;
+  if (isBigClub(team.id)) base += 10;
   if (tactics) {
-    base += (tactics.intensity - 5) * 0.6;
+    base += getTacticModifier(tactics).winBonus * 45;
   }
   return base;
 }
 
 function simulateQuickMatch(homeTeam, awayTeam) {
-  const hp = getTeamPower(homeTeam) + 3.5; // Ev sahibi avantajı
-  const ap = getTeamPower(awayTeam);
-  const diff = hp - ap;
-  const hExp = Math.max(0.25, 1.35 + diff * 0.06);
-  const aExp = Math.max(0.2, 1.05 - diff * 0.05);
+  const hWinProb = calculateWinProbability(homeTeam, awayTeam, null, null);
+  const roll = Math.random();
+  let hScore = 0, aScore = 0;
 
-  const hScore = poissonGoals(hExp);
-  const aScore = poissonGoals(aExp);
+  if (roll < hWinProb) {
+    hScore = 1 + Math.floor(Math.random() * 3);
+    aScore = Math.floor(Math.random() * Math.min(2, hScore));
+  } else if (roll < hWinProb + 0.14) {
+    const drawG = Math.floor(Math.random() * 3);
+    hScore = drawG; aScore = drawG;
+  } else {
+    aScore = 1 + Math.floor(Math.random() * 3);
+    hScore = Math.floor(Math.random() * Math.min(2, aScore));
+  }
 
   assignRandomScorers(homeTeam, hScore);
   assignRandomScorers(awayTeam, aScore);
 
   return { hScore, aScore };
-}
-
-function poissonGoals(lambda) {
-  let g = 0;
-  for (let i = 0; i < 6; i++) {
-    if (Math.random() < lambda / 6) g++;
-  }
-  return g;
 }
 
 function assignRandomScorers(team, count) {
