@@ -103,7 +103,6 @@
       <button class="win-ctrl-btn" onclick="showScreen('menu-screen')">X</button>
     </div>
 
-    <!-- ANA MENÜ -->
     <div id="menu-screen" class="screen active">
       <div class="menu-banner">
         <div class="menu-globe"><div class="globe-text">Oyna!<br>Yönet!!<br>Kazan!!!</div></div>
@@ -124,14 +123,12 @@
       </div>
     </div>
 
-    <!-- KULÜP SEÇİMİ -->
     <div id="club-select-screen" class="screen">
       <div class="panel-header">Takım Seç (Trendyol Süper Lig)</div>
       <div class="club-grid" id="club-select-list"></div>
       <div class="bottom-bar"><button class="coach-btn ok-btn" onclick="showScreen('menu-screen')">Geri</button></div>
     </div>
 
-    <!-- ANA MERKEZ -->
     <div id="hub-screen" class="screen">
       <div class="hub-top-bar">
         <div class="hub-club-info">
@@ -164,7 +161,6 @@
       </div>
     </div>
 
-    <!-- TAKIM YÖNETİMİ -->
     <div id="team-screen" class="screen">
       <div class="panel-header">Takım Yönetimi</div>
       <div class="tm-grid">
@@ -210,7 +206,6 @@
       </div>
     </div>
 
-    <!-- MAÇ EKRANI -->
     <div id="match-screen" class="screen">
       <div class="match-layout">
         <div class="match-filmstrip">
@@ -243,42 +238,36 @@
       </div>
     </div>
 
-    <!-- PUAN DURUMU -->
     <div id="standings-screen" class="screen">
       <div class="panel-header">Puan Durumu (Son 4 Küme Düşer)</div>
       <div class="table-scroll"><table class="classic-table" id="full-standings-table"></table></div>
       <div class="bottom-bar"><button class="coach-btn ok-btn" onclick="showScreen('hub-screen')">Tamam</button></div>
     </div>
 
-    <!-- GOL KRALLIĞI -->
     <div id="stats-screen" class="screen">
       <div class="panel-header">Gol Krallığı</div>
       <div class="table-scroll"><table class="classic-table" id="top-scorers-table"></table></div>
       <div class="bottom-bar"><button class="coach-btn ok-btn" onclick="showScreen('hub-screen')">Tamam</button></div>
     </div>
 
-    <!-- TRANSFERLER -->
     <div id="transfers-screen" class="screen">
       <div class="panel-header" id="transfer-header">Transferler</div>
       <div class="table-scroll"><table class="classic-table" id="transfers-table"></table></div>
       <div class="bottom-bar"><button class="coach-btn ok-btn" onclick="showScreen('hub-screen')">Tamam</button></div>
     </div>
 
-    <!-- GAZETE -->
     <div id="news-screen" class="screen">
       <div class="panel-header">📰 Spor Gazetesi</div>
       <div id="news-feed" class="media-feed newspaper-style"></div>
       <div class="bottom-bar"><button class="coach-btn ok-btn" onclick="showScreen('hub-screen')">Tamam</button></div>
     </div>
 
-    <!-- SOSYAL MEDYA -->
     <div id="social-screen" class="screen">
       <div class="panel-header">💬 Taraftar Sosyal Medya</div>
       <div id="social-feed" class="media-feed social-style"></div>
       <div class="bottom-bar"><button class="coach-btn ok-btn" onclick="showScreen('hub-screen')">Tamam</button></div>
     </div>
 
-    <!-- PAZARLIK MODALI -->
     <div id="nego-modal" class="modal-overlay" style="display:none;">
       <div class="modal-win">
         <div class="win-titlebar"><span>Transfer Pazarlık Masası</span><button class="win-ctrl-btn" onclick="closeNegoModal()">X</button></div>
@@ -290,4 +279,11 @@
         </div>
         <div class="bottom-bar">
           <button class="coach-btn" onclick="submitNegotiationOffer()">Teklif Ver</button>
-          <button class="coach-btn" onclick="closeNegoModa
+          <button class="coach-btn" onclick="closeNegoModal()">Vazgeç</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="info-modal" class="modal-overlay" style="display:none;">
+      <div class="modal-win">
+        <div class="win-titlebar"><span id="modal-title">Bilgi</span><button class="win-ctrl-btn" onclick="documen
