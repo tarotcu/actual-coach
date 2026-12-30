@@ -8,7 +8,6 @@
 </head>
 <body>
   <div id="app-frame">
-    <!-- Üst Windows 98 Başlık Çubuğu -->
     <div class="win-titlebar">
       <div class="win-titlebar-left">
         <span class="win-icon">⚽</span>
@@ -89,6 +88,8 @@
           <button class="coach-btn" onclick="openStandings()">League</button>
           <button class="coach-btn" onclick="openStats()">Stats</button>
           <button class="coach-btn" onclick="openTransfers()">Transfers</button>
+          <button class="coach-btn" onclick="openNews()">Gazete</button>
+          <button class="coach-btn" onclick="openSocial()">Sosyal Medya</button>
           <button class="coach-btn" onclick="openCup()">Cup</button>
           <button class="coach-btn" onclick="exportSaveFile()">Save .sav</button>
           <button class="coach-btn" onclick="saveGameToLocal(true)">Save</button>
@@ -97,45 +98,32 @@
       </div>
     </div>
 
-    <!-- TAKIM YÖNETİMİ (TEAM MANAGEMENT) -->
+    <!-- TAKIM YÖNETİMİ -->
     <div id="team-screen" class="screen">
       <div class="panel-header">Team management</div>
       <div class="tm-grid">
-        <!-- Sol Sütun: Yedekler & Rezerv -->
         <div class="tm-col">
           <div class="tm-sub-title">Substitute</div>
           <select id="tm-sub-list" class="tm-listbox" size="8" onchange="selectPlayerFromList('sub', this.value)"></select>
-
           <div class="tm-sub-title" style="margin-top:8px;">Reserve</div>
           <select id="tm-res-list" class="tm-listbox" size="5" onchange="selectPlayerFromList('res', this.value)"></select>
         </div>
-
-        <!-- Orta Sütun: İlk 11 -->
         <div class="tm-col">
           <div class="tm-sub-title">Starting line-up</div>
           <div class="pos-label">Goalkeeper</div>
           <select id="tm-gk-list" class="tm-listbox small" size="2" onchange="selectPlayerFromList('xi', this.value)"></select>
-
           <div class="pos-label">Defenders</div>
           <select id="tm-def-list" class="tm-listbox small" size="4" onchange="selectPlayerFromList('xi', this.value)"></select>
-
           <div class="pos-label">Midfielders</div>
           <select id="tm-mid-list" class="tm-listbox small" size="4" onchange="selectPlayerFromList('xi', this.value)"></select>
-
           <div class="pos-label">Forwards</div>
           <select id="tm-fwd-list" class="tm-listbox small" size="3" onchange="selectPlayerFromList('xi', this.value)"></select>
         </div>
-
-        <!-- Sağ Sütun: Oyuncu Özellikleri, Miss Game & 3 Taktik Kaydırıcı -->
         <div class="tm-col">
           <div class="tm-sub-title">Player Info</div>
-          <div id="tm-player-stats" class="player-stats-box">
-            Oyuncu seçin...
-          </div>
-
+          <div id="tm-player-stats" class="player-stats-box">Oyuncu seçin...</div>
           <div class="tm-sub-title" style="margin-top:6px;">Miss game</div>
           <select id="tm-miss-list" class="tm-listbox" size="3" disabled></select>
-
           <div class="tactics-box">
             <div class="tactic-row">
               <div class="tactic-title">Strategy</div>
@@ -155,7 +143,6 @@
           </div>
         </div>
       </div>
-
       <div class="bottom-bar">
         <button class="coach-btn" onclick="tmSwapPlayer()">Substitute</button>
         <button class="coach-btn" onclick="tmAutoLineup()">Auto 11</button>
@@ -167,27 +154,20 @@
     <div id="match-screen" class="screen">
       <div class="match-layout">
         <div class="match-filmstrip">
-          <div class="film-ball">⚽</div>
-          <div class="film-ball">⚽</div>
-          <div class="film-ball">⚽</div>
-          <div class="film-ball">⚽</div>
-          <div class="film-ball">⚽</div>
-          <div class="film-ball">⚽</div>
+          <div class="film-ball">⚽</div><div class="film-ball">⚽</div><div class="film-ball">⚽</div>
+          <div class="film-ball">⚽</div><div class="film-ball">⚽</div><div class="film-ball">⚽</div>
         </div>
-
         <div class="match-main">
           <div class="match-header">
             <div class="match-comp" id="match-comp">Trendyol Süper Lig</div>
             <div class="match-stadium" id="match-stadium">Stadyum</div>
             <div class="match-referee" id="match-referee">Hakem: -</div>
           </div>
-
           <div class="match-meta-row">
             <div id="match-weather">Hava: Güneşli +20°C</div>
             <div id="match-round">Hafta 1</div>
             <div id="match-time">Time: 0'</div>
           </div>
-
           <div class="match-scoreboard">
             <div class="sb-team">
               <div id="sb-home-crest" class="mini-crest"></div>
@@ -199,12 +179,10 @@
               <div id="sb-away-crest" class="mini-crest"></div>
             </div>
           </div>
-
           <div class="events-box-wrapper">
             <div class="events-header">Match Events</div>
             <div id="match-events-log" class="events-log"></div>
           </div>
-
           <div class="bottom-bar">
             <button class="coach-btn" id="match-pause-btn" onclick="toggleMatchPause()">Pause</button>
             <button class="coach-btn" onclick="openTeamFromMatch()">Team</button>
@@ -217,7 +195,7 @@
 
     <!-- PUAN DURUMU EKRANI -->
     <div id="standings-screen" class="screen">
-      <div class="panel-header">Trendyol Süper Lig</div>
+      <div class="panel-header">Trendyol Süper Lig (Son 4 Küme Düşer)</div>
       <div class="table-scroll">
         <table class="classic-table" id="full-standings-table"></table>
       </div>
@@ -226,7 +204,7 @@
       </div>
     </div>
 
-    <!-- GOL KRALLIĞI (STATS) -->
+    <!-- GOL KRALLIĞI -->
     <div id="stats-screen" class="screen">
       <div class="panel-header">Top Scorers</div>
       <div class="table-scroll">
@@ -237,12 +215,30 @@
       </div>
     </div>
 
-    <!-- TRANSFERLER -->
+    <!-- TRANSFERLER (PAZARLIKLI) -->
     <div id="transfers-screen" class="screen">
       <div class="panel-header" id="transfer-header">Transfers</div>
       <div class="table-scroll">
         <table class="classic-table" id="transfers-table"></table>
       </div>
+      <div class="bottom-bar">
+        <button class="coach-btn ok-btn" onclick="showScreen('hub-screen')">OK</button>
+      </div>
+    </div>
+
+    <!-- SPOR GAZETESİ -->
+    <div id="news-screen" class="screen">
+      <div class="panel-header">📰 SPOR GAZETESİ — Transfer & Gündem</div>
+      <div id="news-feed" class="media-feed newspaper-style"></div>
+      <div class="bottom-bar">
+        <button class="coach-btn ok-btn" onclick="showScreen('hub-screen')">OK</button>
+      </div>
+    </div>
+
+    <!-- SOSYAL MEDYA (TARAFTAR YORUMLARI) -->
+    <div id="social-screen" class="screen">
+      <div class="panel-header">💬 TARAFTAR FORUMLARI & SOSYAL MEDYA</div>
+      <div id="social-feed" class="media-feed social-style"></div>
       <div class="bottom-bar">
         <button class="coach-btn ok-btn" onclick="showScreen('hub-screen')">OK</button>
       </div>
@@ -257,7 +253,33 @@
       </div>
     </div>
 
-    <!-- MODAL (Hakkında / Yardım) -->
+    <!-- PAZARLIK MODALI -->
+    <div id="nego-modal" class="modal-overlay" style="display:none;">
+      <div class="modal-win">
+        <div class="win-titlebar">
+          <span>Transfer Pazarlık Masası</span>
+          <button class="win-ctrl-btn" onclick="closeNegoModal()">X</button>
+        </div>
+        <div class="modal-body" id="nego-body">
+          <div id="nego-player-info" style="font-weight:bold;color:#000080;margin-bottom:8px;"></div>
+          <div id="nego-status" class="nego-status">Kulüp teklifinizi bekliyor...</div>
+          <div style="margin-top:8px;">
+            <label><b>Bonservis Teklifiniz (€M):</b></label>
+            <input type="number" id="nego-offer-input" step="0.5" min="0.5" style="width:90px;padding:3px;" />
+          </div>
+          <div style="margin-top:6px;">
+            <label><b>Yıllık Maaş Sözü (€M):</b></label>
+            <input type="number" id="nego-wage-input" step="0.1" min="0.2" style="width:90px;padding:3px;" />
+          </div>
+        </div>
+        <div class="bottom-bar">
+          <button class="coach-btn" onclick="submitNegotiationOffer()">Teklif Ver</button>
+          <button class="coach-btn" onclick="closeNegoModal()">Vazgeç</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BİLGİ MODALI -->
     <div id="info-modal" class="modal-overlay" style="display:none;">
       <div class="modal-win">
         <div class="win-titlebar">
