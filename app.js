@@ -55,7 +55,7 @@ function generateInitialMedia() {
   addNews(`BOMBA İDDİA: ${ut.name} transferde gaza bastı!`, `${ut.name} yönetimi pazarlık masasına oturuyor. Kasa: €${ut.budget.toFixed(1)}M.`, "SON DAKİKA");
   addNews(`Süper Lig'de ateş hattı!`, `Bu sezon son 4 takım doğrudan küme düşüyor. Her puan altın değerinde.`, "GÜNDEM");
   addSocial(`@${ut.short.toLowerCase()}tayfa`, `Beyler bu sene ${ut.name} için tamam mı devam mı senesi. Hoca düzgün 11 çıkarırsa yürürüz.`);
-  addSocial(`@futbol_delisi`, `Büyük takımlar iç sahada %80, deplasmanda %70 favori ama hocanın taktiği işi değiştirir!`);
+  addSocial(`@futbol_delisi`, `Bu sezon kadrolar çok fena oldu, herkesin gözü şampiyonlukta!`);
 }
 
 function openClubSelect() {
@@ -104,8 +104,7 @@ function updateHub() {
   } else {
     const m = state.fixtures[state.week].find(x => x.home === ut.id || x.away === ut.id);
     const h = getTeam(m.home), a = getTeam(m.away);
-    const hp = Math.round(winProb(h, a, ut.id, state.tactics) * 100);
-    fc.innerHTML = `${h.name} - ${a.name}<br><small>${h.stadium} | Kazanma Şansın: %${m.home === ut.id ? hp : 100 - hp}</small>`;
+    fc.innerHTML = `${h.name} - ${a.name}<br><small>${h.stadium}</small>`;
     document.getElementById("hub-next-match").textContent = `Hafta ${state.week + 1}: ${h.short}-${a.short}`;
   }
 
