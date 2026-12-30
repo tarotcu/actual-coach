@@ -1,13 +1,13 @@
 const BIG_FOUR = ["gs", "fb", "bjk", "ts"];
 
-// 2026-2027 Trendyol Süper Lig Gerçek 18 Takım (Aralık 2026 Transfermarkt Güncellemesi)
+// 2026-2027 Trendyol Süper Lig Gerçek 18 Takım (Aralık 2026 Güncel)
 const SUPER_LIG_TEAMS = [
   { id: "gs", name: "Galatasaray", short: "GS", color: "#a90432", color2: "#fdb912", stadium: "RAMS Park", budget: 36, strength: 89 },
   { id: "bjk", name: "Beşiktaş", short: "BJK", color: "#111111", color2: "#ffffff", stadium: "Tüpraş Stadyumu", budget: 26, strength: 86 },
   { id: "fb", name: "Fenerbahçe", short: "FB", color: "#002d72", color2: "#ffed00", stadium: "Chobani Stadyumu", budget: 25, strength: 86 },
-  { id: "ts", name: "Trabzonspor", short: "TS", color: "#800020", color2: "#3bb9ff", stadium: "Papara Park", budget: 18, strength: 83 },
+  { id: "ts", name: "Trabzonspor", short: "TS", color: "#800020", color2: "#3bb9ff", stadium: "Akyazı Stadyumu", budget: 18, strength: 83 },
   { id: "bfk", name: "Başakşehir", short: "BFK", color: "#f37021", color2: "#002b5c", stadium: "Fatih Terim", budget: 12, strength: 78 },
-  { id: "amd", name: "Amed SFK", short: "AMD", color: "#007a33", color2: "#cc0000", stadium: "Diyarbakır Stadyumu", budget: 10, strength: 78 },
+  { id: "amd", name: "Amed SFK", short: "AMD", color: "#007a33", color2: "#cc0000", stadium: "Diyarbakır Stadyumu", budget: 10, strength: 79 },
   { id: "koc", name: "Kocaelispor", short: "KOC", color: "#007a33", color2: "#111111", stadium: "Yıldız Entegre Kocaeli", budget: 9, strength: 77 },
   { id: "goz", name: "Göztepe", short: "GOZ", color: "#e30613", color2: "#ffd100", stadium: "Gürsel Aksel", budget: 8, strength: 76 },
   { id: "kas", name: "Kasımpaşa", short: "KAS", color: "#0033a0", color2: "#ffffff", stadium: "Recep Tayyip Erdoğan", budget: 8, strength: 76 },
@@ -22,13 +22,19 @@ const SUPER_LIG_TEAMS = [
   { id: "eyp", name: "Eyüpspor", short: "EYP", color: "#5e2a84", color2: "#ffd100", stadium: "Recep Tayyip Erdoğan", budget: 6, strength: 71 }
 ];
 
-// Güncel 2026-2027 Takım Kadroları (Transfermarkt verileriyle doğrulanan yıldızlar dahil)
+// Güncel 2026-2027 Takım Kadroları
 const REAL_SQUADS = {
   gs: [
-    ["Muslera", "GK"], ["Davinson Sánchez", "DEF"], ["Abdülkerim Bardakcı", "DEF"], ["Jakobs", "DEF"], ["Kaan Ayhan", "DEF"],
+    ["Uğurcan Çakır", "GK"], ["Davinson Sánchez", "DEF"], ["El Chadaille Bitshiabu", "DEF"], ["Abdülkerim Bardakcı", "DEF"], ["Kaan Ayhan", "DEF"],
     ["Lucas Torreira", "MID"], ["Gabriel Sara", "MID"], ["Barış Alper Yılmaz", "MID"], ["Yunus Akgün", "MID"],
     ["Victor Osimhen", "FWD"], ["Mauro Icardi", "FWD"],
-    ["Günay Güvenç", "GK"], ["Metehan Baltacı", "DEF"], ["Berkan Kutlu", "MID"], ["Roland Sallai", "FWD"], ["Kerem Demirbay", "MID"]
+    ["Günay Güvenç", "GK"], ["Jankat Yılmaz", "GK"], ["Berkan Kutlu", "MID"], ["Roland Sallai", "FWD"], ["Enes Emre Büyük", "GK"]
+  ],
+  fb: [
+    ["Tarık Çetin", "GK"], ["Nathan Aké", "DEF"], ["Çağlar Söyüncü", "DEF"], ["Archie Brown", "DEF"], ["Mert Müldür", "DEF"],
+    ["Mattéo Guendouzi", "MID"], ["İsmail Yüksek", "MID"], ["Marco Asensio", "MID"], ["İrfan Can Kahveci", "MID"],
+    ["Romelu Lukaku", "FWD"], ["Mason Greenwood", "FWD"],
+    ["Yiğit Efe Demir", "DEF"], ["Kerem Aktürkoğlu", "FWD"], ["Mert Hakan Yandaş", "MID"], ["Oğuz Aydın", "MID"], ["Youssef En-Nesyri", "FWD"]
   ],
   bjk: [
     ["Mert Günok", "GK"], ["Gabriel Paulista", "DEF"], ["Felix Uduokhai", "DEF"], ["Arthur Masuaku", "DEF"], ["Jonas Svensson", "DEF"],
@@ -36,17 +42,11 @@ const REAL_SQUADS = {
     ["Dušan Vlahović", "FWD"], ["Semih Kılıçsoy", "FWD"],
     ["Ersin Destanoğlu", "GK"], ["Emirhan Topçu", "DEF"], ["Al-Musrati", "MID"], ["Mustafa Hekimoğlu", "FWD"], ["João Mário", "MID"]
   ],
-  fb: [
-    ["Dominik Livaković", "GK"], ["Milan Škriniar", "DEF"], ["Çağlar Söyüncü", "DEF"], ["Jayden Oosterwolde", "DEF"], ["Mert Müldür", "DEF"],
-    ["Fred", "MID"], ["Sofyan Amrabat", "MID"], ["İrfan Can Kahveci", "MID"], ["Mason Greenwood", "MID"],
-    ["Youssef En-Nesyri", "FWD"], ["Oğuz Aydın", "FWD"],
-    ["İrfan Can Eğribayat", "GK"], ["Alexander Djiku", "DEF"], ["İsmail Yüksek", "MID"], ["Cenk Tosun", "FWD"], ["Sebastian Szymański", "MID"]
-  ],
   ts: [
-    ["Uğurcan Çakır", "GK"], ["Chibuike Nwaiwu", "DEF"], ["Stefan Savić", "DEF"], ["Arseniy Batagov", "DEF"], ["Eren Elmalı", "DEF"],
+    ["Muhammet Taha Tepe", "GK"], ["Chibuike Nwaiwu", "DEF"], ["Stefan Savić", "DEF"], ["Arseniy Batagov", "DEF"], ["Pedro Malheiro", "DEF"],
     ["Batista Mendy", "MID"], ["Ozan Tufan", "MID"], ["Muhammed Cham", "MID"], ["Edin Višća", "MID"],
     ["Richarlison", "FWD"], ["Simon Banza", "FWD"],
-    ["Muhammet Taha", "GK"], ["Pedro Malheiro", "DEF"], ["Okay Yokuşlu", "MID"], ["Denis Drăguș", "FWD"], ["Anthony Nwakaeme", "FWD"]
+    ["Ali Şahin Yılmaz", "DEF"], ["Okay Yokuşlu", "MID"], ["Denis Drăguș", "FWD"], ["Anthony Nwakaeme", "FWD"], ["Umut Güneş", "MID"]
   ],
   bfk: [
     ["Muhammed Şengezer", "GK"], ["Léo Duarte", "DEF"], ["Jerome Opoku", "DEF"], ["Lucas Lima", "DEF"], ["Ömer Ali Şahiner", "DEF"],
@@ -97,22 +97,22 @@ const REAL_SQUADS = {
     ["Deniz Ertaş", "GK"], ["Uğurcan Yazğılı", "DEF"], ["Oğulcan Ülgün", "MID"], ["Melih İbrahimoğlu", "MID"], ["Alassane Ndao", "FWD"]
   ],
   gen: [
-    ["Erhan Erentürk", "GK"], ["Sinan Osmanoğlu", "DEF"], ["Žan Žužek", "DEF"], ["Yasin Güreler", "DEF"], ["Fıratcan Üzüm", "DEF"],
+    ["İrfan Can Eğribayat", "GK"], ["Sinan Osmanoğlu", "DEF"], ["Žan Žužek", "DEF"], ["Yasin Güreler", "DEF"], ["Fıratcan Üzüm", "DEF"],
     ["Peter Etebo", "MID"], ["Mikail Okyar", "MID"], ["Buğra Çağıran", "MID"], ["Amilton", "MID"],
     ["Moussa Djitté", "FWD"], ["Sami Gökhan", "FWD"],
-    ["Osman Ertuğrul", "GK"], ["Alperen Babacan", "DEF"], ["Ensar Kemaloğlu", "MID"], ["Oğuzhan Berber", "DEF"], ["Ahmet Yazar", "MID"]
+    ["Erhan Erentürk", "GK"], ["Alperen Babacan", "DEF"], ["Ensar Kemaloğlu", "MID"], ["Oğuzhan Berber", "DEF"], ["Ahmet Yazar", "MID"]
   ],
   ala: [
     ["Ertuğrul Taşkıran", "GK"], ["Fidan Aliti", "DEF"], ["Nuno Lima", "DEF"], ["Florent Hadergjonaj", "DEF"], ["Yusuf Özdemir", "DEF"],
-    ["Richard", "MID"], ["Gaius Makouta", "MID"], ["Metehan Mimaroğlu", "MID"], ["Efecan Karaca", "MID"],
+    ["Richard", "MID"], ["Gaius Makouta", "MID"], ["Metehan Mimaroğlu", "MID"], ["Emre Demir", "MID"],
     ["Sergio Córdova", "FWD"], ["Hwang Ui-jo", "FWD"],
-    ["Yusuf Karagöz", "GK"], ["Fatih Aksoy", "DEF"], ["Nicolas Janvier", "MID"], ["Rony Lopes", "FWD"], ["Loide Augusto", "MID"]
+    ["Yusuf Karagöz", "GK"], ["Fatih Aksoy", "DEF"], ["Nicolas Janvier", "MID"], ["Rony Lopes", "FWD"], ["Efecan Karaca", "MID"]
   ],
   cor: [
     ["Hasan Hüseyin Akınay", "GK"], ["Zargo Touré", "DEF"], ["Loïck Landre", "DEF"], ["Erkan Kaş", "DEF"], ["Kerem Kalafat", "DEF"],
-    ["Fredy", "MID"], ["Ferhat Yazgan", "MID"], ["Atakan Akkaynak", "MID"], ["Geraldo", "MID"],
+    ["Cengiz Ünder", "MID"], ["Ferhat Yazgan", "MID"], ["Atakan Akkaynak", "MID"], ["Geraldo", "MID"],
     ["Thomas Verheydt", "FWD"], ["Suat Kaya", "FWD"],
-    ["Mahmut Eren", "GK"], ["Mehmet Tayfun", "DEF"], ["Atakan Cangöz", "MID"], ["Eren Karadağ", "FWD"], ["Ozan Sol", "MID"]
+    ["Mahmut Eren", "GK"], ["Mehmet Tayfun", "DEF"], ["Atakan Cangöz", "MID"], ["Eren Karadağ", "FWD"], ["Fredy", "MID"]
   ],
   gfk: [
     ["Sokratis Dioudis", "GK"], ["Bruno Viana", "DEF"], ["Arda Kızıldağ", "DEF"], ["Ertuğrul Ersoy", "DEF"], ["Kerim Çalhanoğlu", "DEF"],
@@ -128,9 +128,9 @@ const REAL_SQUADS = {
   ],
   eyp: [
     ["Berke Özer", "GK"], ["Lucas Calegari", "DEF"], ["Robin Yalçın", "DEF"], ["Rúben Vezo", "DEF"], ["Caner Erkin", "DEF"],
-    ["Melih Kabasakal", "MID"], ["Tayfur Bingöl", "MID"], ["Emre Mor", "MID"], ["Samuel Saiz", "MID"],
+    ["Melih Kabasakal", "MID"], ["Tayfur Bingöl", "MID"], ["Samuel Saiz", "MID"], ["Halil Akbunar", "MID"],
     ["Mame Thiam", "FWD"], ["Ahmed Kutucu", "FWD"],
-    ["Birkan Tetik", "GK"], ["Luccas Claro", "DEF"], ["Taşkın İlter", "MID"], ["Gianni Bruno", "FWD"], ["Halil Akbunar", "MID"]
+    ["Birkan Tetik", "GK"], ["Luccas Claro", "DEF"], ["Taşkın İlter", "MID"], ["Gianni Bruno", "FWD"], ["Umut Bozok", "FWD"]
   ]
 };
 
