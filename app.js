@@ -1,5 +1,4 @@
 let state = {
-  lang: "TR",
   userTeamId: null,
   week: 0,
   teams: [],
@@ -20,7 +19,8 @@ let activeNego = null;
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
+  const target = document.getElementById(id);
+  if (target) target.classList.add("active");
 }
 
 function getTeam(id) {
@@ -36,9 +36,9 @@ function renderCrest(el, team) {
   el.textContent = team.short;
 }
 
-function toggleLanguage() {
-  state.lang = state.lang === "TR" ? "EN" : "TR";
-  document.getElementById("lang-btn").textContent = `Language: ${state.lang}`;
+function posToTr(pos) {
+  const map = { GK: "KL", DEF: "DF", MID: "OS", FWD: "FV" };
+  return map[pos] || pos;
 }
 
 function showInfoModal(type) {
@@ -46,23 +46,18 @@ function showInfoModal(type) {
   const title = document.getElementById("modal-title");
   const body = document.getElementById("modal-body");
   if (type === "about") {
-    title.textContent = "About COACH";
-    body.innerHTML = "<b>Actual Coach — Trendyol Süper Lig</b><br><br>Klasik Windows 98 / 2000 COACH arayüzünün pazarlıklı transfer, spor gazetesi ve Türk futbol Twitter'ı destekli sürümü.";
+    title.textContent = "Hakkında";
+    body.innerHTML = "<b>COACH — Trendyol Süper Lig Menajer</b><br><br>Klasik Windows 98 / 2000 arayüzüyle %100 Türkçe futbol menajerlik oyunu.";
   } else {
-    title.textContent = "Help";
-    body.innerHTML = "1. Kulüp seç ve kariyerine başla.<br>2. <b>Team</b> ekranından ilk 11 ve 3 taktik çubuğunu ayarla.<br>3. Büyük takımlar Anadolu'ya karşı iç sahada %80, deplasmanda %70 şansla başlar; taktiğin bu oranı değiştirir.<br>4. <b>Gazete</b> ve <b>Sosyal Medya</b> ekranlarından gündemi takip et.<br>5. Puan durumunda <b>son 4 takım küme düşer</b>.";
+    title.textContent = "Yardım";
+    body.innerHTML = "1. Kulüp seç ve kariyerine başla.<br>2. <b>Takım</b> ekranından ilk 11 ve 3 taktik çubuğunu ayarla.<br>3. Büyük takımlar Anadolu takımlarına karşı iç sahada %80, deplasmanda %70 şansla başlar; taktiğin bu oranı artırır veya azaltır.<br>4. <b>Gazete</b> ve <b>Sosyal Medya</b> ekranlarından gündemi takip et.<br>5. Puan durumunda <b>son 4 takım küme düşer</b>.";
   }
   modal.style.display = "flex";
 }
 
 function addNews(headline, body, tag = "TRANSFER") {
   if (!state.news) state.news = [];
-  state.news.unshift({
-    week: state.week + 1,
-    tag,
-    headline,
-    body
-  });
+  state.news.unshift({ week: state.week + 1, tag, headline, body });
   if (state.news.length > 30) state.news.pop();
 }
 
@@ -70,13 +65,7 @@ function addSocialPost(handle, text) {
   if (!state.social) state.social = [];
   const likes = 120 + Math.floor(Math.random() * 4800);
   const rts = 15 + Math.floor(Math.random() * 900);
-  state.social.unshift({
-    week: state.week + 1,
-    handle,
-    text,
-    likes,
-    rts
-  });
+  state.social.unshift({ week: state.week + 1, handle, text, likes, rts });
   if (state.social.length > 40) state.social.pop();
 }
 
@@ -93,12 +82,11 @@ function generateInitialMedia() {
     `Bu sezon son 4 takımın doğrudan küme düşecek olması Anadolu kulüplerini alarma geçirdi. İlk haftadan her puan altın değerinde.`,
     "GÜNDEM"
   );
-  addSocialPost(`@${ut.short.toLowerCase()}tayfa_`, `Beyler bu sene ${ut.name} için tamam mı devam mı senesi. Hoca düzgün 11 çıkarırsa yürürüz, yoksa Twitter yanar.`);
+  addSocialPost(`@${ut.short.toLowerCase()}tayfa_`, `Beyler bu sene ${ut.name} için tamam mı devam mı senesi. Hoca düzgün 11 çıkarırsa yürürüz, yoksa buralar yanar.`);
   addSocialPost(`@futbol_delisi_`, `Büyük takımlar iç sahada %80, deplasmanda %70 favori diyorlar da Anadolu deplasmanı bu belli olmaz, hocanın taktiği çözer işi.`);
   addSocialPost(`@transfer_duyuru`, `🚨 ÖZEL | ${ut.name} yönetimi listeyi hazırladı. İlk hedef pazarlık masasında bonservisi aşağı çekmek.`);
 }
 
-// Gerçekçi Twitter diliyle maç sonu tepkileri
 function pushMatchTwitterReactions(ut, opp, home, away, hScore, aScore, userGoals, oppGoals) {
   const tag = ut.short.toLowerCase();
   if (userGoals > oppGoals) {
@@ -198,7 +186,7 @@ function updateHub() {
       const h = getTeam(m.home), a = getTeam(m.away);
       const hProb = Math.round(calculateWinProbability(h, a, ut.id, state.tactics) * 100);
       const myProb = m.home === ut.id ? hProb : (100 - hProb);
-      fixtureCard.innerHTML = `${h.name} vs ${a.name}<br><small>${h.stadium} | Kazanma İhtimalin: %${myProb}</small>`;
+      fixtureCard.innerHTML = `${h.name} - ${a.name}<br><small>${h.stadium} | Kazanma İhtimalin: %${myProb}</small>`;
       document.getElementById("hub-next-match").textContent = `Hafta ${state.week + 1}: ${h.short} - ${a.short}`;
     }
   }
@@ -209,7 +197,7 @@ function updateHub() {
     sorted.map((t, i) => `<tr class="${t.id === ut.id ? 'user-row' : ''}"><td>${i + 1}</td><td>${t.name}</td><td>${t.played}</td><td>${t.pts}</td></tr>`).join("");
 }
 
-/* TEAM MANAGEMENT */
+/* TAKIM YÖNETİMİ */
 function openTeamManagement() {
   cameFromMatch = false;
   document.getElementById("tac-strategy").value = state.tactics.strategy;
@@ -246,7 +234,7 @@ function renderTeamLists() {
   const ut = getUserTeam();
   const fill = (id, arr) => {
     const el = document.getElementById(id);
-    el.innerHTML = arr.map(p => `<option value="${p.id}">${p.name} (${p.pos})</option>`).join("");
+    el.innerHTML = arr.map(p => `<option value="${p.id}">${p.name} (${posToTr(p.pos)})</option>`).join("");
   };
   fill("tm-sub-list", ut.players.filter(p => p.role === "sub" && p.injured === 0 && p.suspended === 0));
   fill("tm-res-list", ut.players.filter(p => p.role === "res" && p.injured === 0 && p.suspended === 0));
@@ -263,12 +251,12 @@ function selectPlayerFromList(type, id) {
   const p = getUserTeam().players.find(x => x.id === id);
   if (!p) return;
   document.getElementById("tm-player-stats").innerHTML = `
-    <div><u>${p.name} (${p.pos})</u></div>
-    <div>Speed: ${p.speed} | Attack: ${p.atk}</div>
-    <div>Defense: ${p.def} | Pass: ${p.pass}</div>
-    <div>Stamina: ${p.stamina} | Fatigue: ${p.fatigue}%</div>
-    <div>Form: ${p.form} | G.Keeper: ${p.gk}</div>
-    <div>Price: €${p.price}M | Y.C.: ${p.yc}</div>
+    <div><u>${p.name} (${posToTr(p.pos)})</u></div>
+    <div>Hız: ${p.speed} | Hücum: ${p.atk}</div>
+    <div>Savunma: ${p.def} | Pas: ${p.pass}</div>
+    <div>Dayanıklılık: ${p.stamina} | Yorgunluk: %${p.fatigue}</div>
+    <div>Form: ${p.form} | Kalecilik: ${p.gk}</div>
+    <div>Değer: €${p.price}M | Sarı Kart: ${p.yc}</div>
   `;
 }
 
@@ -312,7 +300,7 @@ function startNextMatch() {
   matchPaused = false;
 
   document.getElementById("match-stadium").textContent = home.stadium;
-  document.getElementById("match-referee").textContent = "Referee: " + REFEREES[Math.floor(Math.random() * REFEREES.length)];
+  document.getElementById("match-referee").textContent = "Hakem: " + REFEREES[Math.floor(Math.random() * REFEREES.length)];
   document.getElementById("match-weather").textContent = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
   document.getElementById("match-round").textContent = `${state.week + 1}. Hafta`;
   document.getElementById("sb-home-name").textContent = home.name;
@@ -322,7 +310,7 @@ function startNextMatch() {
   document.getElementById("sb-score").textContent = "0 : 0";
   document.getElementById("match-events-log").innerHTML = "";
   document.getElementById("match-ok-btn").disabled = true;
-  document.getElementById("match-pause-btn").textContent = "Pause";
+  document.getElementById("match-pause-btn").textContent = "Duraklat";
 
   showScreen("match-screen");
   clearInterval(matchTimer);
@@ -340,10 +328,9 @@ function logMatchEvent(text, cls) {
 function tickMatch() {
   if (matchPaused || !liveMatch) return;
   liveMatch.min++;
-  document.getElementById("match-time").textContent = `Time: ${liveMatch.min}'`;
+  document.getElementById("match-time").textContent = `Dakika: ${liveMatch.min}'`;
 
-  const goalChance = 0.033;
-  if (Math.random() < goalChance) {
+  if (Math.random() < 0.033) {
     const isHome = Math.random() < liveMatch.hWinProb;
     const scorerTeam = isHome ? liveMatch.home : liveMatch.away;
     const pool = scorerTeam.players.filter(p => p.role === "xi" && p.pos !== "GK");
@@ -351,12 +338,12 @@ function tickMatch() {
     if (isHome) liveMatch.hScore++; else liveMatch.aScore++;
     scorer.goals++;
     document.getElementById("sb-score").textContent = `${liveMatch.hScore} : ${liveMatch.aScore}`;
-    logMatchEvent(`${liveMatch.min}'  ${scorer.name} ${liveMatch.hScore}:${liveMatch.aScore}`, "ev-goal");
+    logMatchEvent(`${liveMatch.min}'  GOL! ${scorer.name} ${liveMatch.hScore}:${liveMatch.aScore}`, "ev-goal");
   } else if (Math.random() < 0.025 + getTacticModifier(state.tactics).cardRisk) {
     const t = Math.random() < 0.5 ? liveMatch.home : liveMatch.away;
     const p = t.players[Math.floor(Math.random() * 11)];
     p.yc++;
-    logMatchEvent(`${liveMatch.min}'  ${p.name} Yellow Card`, "ev-yellow");
+    logMatchEvent(`${liveMatch.min}'  ${p.name} Sarı Kart`, "ev-yellow");
   }
 
   if (liveMatch.min >= 90) {
@@ -368,7 +355,7 @@ function tickMatch() {
 
 function toggleMatchPause() {
   matchPaused = !matchPaused;
-  document.getElementById("match-pause-btn").textContent = matchPaused ? "Resume" : "Pause";
+  document.getElementById("match-pause-btn").textContent = matchPaused ? "Devam Et" : "Duraklat";
 }
 
 function finishMatchInstant() {
@@ -409,13 +396,13 @@ function closeMatchScreen() {
   showScreen("hub-screen");
 }
 
-/* STANDINGS (SON 4 KÜME DÜŞER) */
+/* PUAN DURUMU (SON 4 KÜME DÜŞER) */
 function openStandings() {
   const ut = getUserTeam();
   const sorted = sortStandings(state.teams);
   const relStart = sorted.length - 4;
   document.getElementById("full-standings-table").innerHTML =
-    `<tr><th>#</th><th>Club</th><th>Pts</th><th>G</th><th>W</th><th>D</th><th>L</th><th>Gf</th><th>Ga</th></tr>` +
+    `<tr><th>#</th><th>Kulüp</th><th>P</th><th>O</th><th>G</th><th>B</th><th>M</th><th>A</th><th>Y</th></tr>` +
     sorted.map((t, i) => {
       const classes = [];
       if (t.id === ut.id) classes.push("user-row");
@@ -430,7 +417,7 @@ function openStats() {
   state.teams.forEach(t => t.players.forEach(p => { if (p.goals > 0) all.push({ name: p.name, club: t.name, goals: p.goals }); }));
   all.sort((a, b) => b.goals - a.goals);
   document.getElementById("top-scorers-table").innerHTML =
-    `<tr><th>#</th><th>Name</th><th>Club</th><th>Goals</th></tr>` +
+    `<tr><th>#</th><th>Oyuncu</th><th>Kulüp</th><th>Gol</th></tr>` +
     all.slice(0, 25).map((p, i) => `<tr><td>${i + 1}</td><td>${p.name}</td><td>${p.club}</td><td>${p.goals}</td></tr>`).join("");
   showScreen("stats-screen");
 }
@@ -438,14 +425,14 @@ function openStats() {
 /* PAZARLIKLI TRANSFERLER */
 function openTransfers() {
   const ut = getUserTeam();
-  document.getElementById("transfer-header").textContent = `Transfers (Bütçe: €${ut.budget.toFixed(1)}M)`;
+  document.getElementById("transfer-header").textContent = `Transferler (Bütçe: €${ut.budget.toFixed(1)}M)`;
   const rows = [];
   state.teams.filter(t => t.id !== ut.id).forEach(t => {
     t.players.slice(0, 3).forEach(p => {
-      rows.push(`<tr><td>${p.name}</td><td>${p.pos}</td><td>${t.name}</td><td>€${p.price}M</td><td><button class="coach-btn" onclick="openNegotiation('${t.id}','${p.id}')">Pazarlık</button></td></tr>`);
+      rows.push(`<tr><td>${p.name}</td><td>${posToTr(p.pos)}</td><td>${t.name}</td><td>€${p.price}M</td><td><button class="coach-btn" onclick="openNegotiation('${t.id}','${p.id}')">Pazarlık</button></td></tr>`);
     });
   });
-  document.getElementById("transfers-table").innerHTML = `<tr><th>Name</th><th>Pos</th><th>Club</th><th>Piyasa</th><th>İşlem</th></tr>` + rows.join("");
+  document.getElementById("transfers-table").innerHTML = `<tr><th>Oyuncu</th><th>Mevki</th><th>Kulüp</th><th>Değer</th><th>İşlem</th></tr>` + rows.join("");
   showScreen("transfers-screen");
 }
 
@@ -457,7 +444,7 @@ function openNegotiation(fromTeamId, playerId) {
   const minWage = Number((0.4 + p.price * 0.08).toFixed(1));
   activeNego = { fromTeamId, playerId, p, ft, minFee, minWage, attempts: 0 };
 
-  document.getElementById("nego-player-info").textContent = `${p.name} (${p.pos}) — ${ft.name} | Piyasa: €${p.price}M`;
+  document.getElementById("nego-player-info").textContent = `${p.name} (${posToTr(p.pos)}) — ${ft.name} | Değer: €${p.price}M`;
   document.getElementById("nego-offer-input").value = p.price;
   document.getElementById("nego-wage-input").value = minWage;
   document.getElementById("nego-status").textContent = `${ft.name} yönetimi ve oyuncu menajeri masada. Teklifinizi verin.`;
@@ -477,4 +464,7 @@ function submitNegotiationOffer() {
   const statusEl = document.getElementById("nego-status");
 
   if (offer > ut.budget) {
- 
+    statusEl.textContent = `Yetersiz bütçe! Kasanızda sadece €${ut.budget.toFixed(1)}M var.`;
+    return;
+  }
+
