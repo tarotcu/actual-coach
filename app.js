@@ -5,7 +5,9 @@ let state = {
   teams: [],
   fixtures: [],
   tactics: { strategy: 5, aggression: 5, intensity: 5 },
-  cup: null
+  cup: null,
+  news: [],
+  social: []
 };
 
 let selectedPlayerId = null;
@@ -14,6 +16,7 @@ let liveMatch = null;
 let matchTimer = null;
 let matchPaused = false;
 let cameFromMatch = false;
+let activeNego = null;
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -44,12 +47,47 @@ function showInfoModal(type) {
   const body = document.getElementById("modal-body");
   if (type === "about") {
     title.textContent = "About COACH";
-    body.innerHTML = "<b>Actual Coach — Trendyol Süper Lig</b><br><br>Klasik Windows 98 / 2000 COACH arayüzünün modern GitHub Pages sürümü.";
+    body.innerHTML = "<b>Actual Coach — Trendyol Süper Lig</b><br><br>Klasik Windows 98 / 2000 COACH arayüzünün pazarlıklı transfer, spor gazetesi ve taraftar sosyal medya destekli sürümü.";
   } else {
     title.textContent = "Help";
-    body.innerHTML = "1. Kulüp seç ve kariyerine başla.<br>2. <b>Team</b> ekranından ilk 11 ve 3 taktik çubuğunu (Strategy, Aggression, Intensity) ayarla.<br>3. <b>Next Match</b> ile maçları oyna.<br>4. <b>Save .sav</b> ile oyununu dosya olarak indirip istediğin zaman yükleyebilirsin.";
+    body.innerHTML = "1. Kulüp seç ve kariyerine başla.<br>2. <b>Team</b> ekranından ilk 11 ve 3 taktik çubuğunu ayarla.<br>3. <b>Transfers</b> bölümünden kulüplerle bonservis ve maaş pazarlığı yap.<br>4. <b>Gazete</b> ve <b>Sosyal Medya</b> ekranlarından gündemi takip et.<br>5. Puan durumunda <b>son 4 takım küme düşer</b> (kırmızı satırlar).";
   }
   modal.style.display = "flex";
+}
+
+function addNews(headline, body, tag = "TRANSFER") {
+  state.news.unshift({
+    week: state.week + 1,
+    tag,
+    headline,
+    body
+  });
+  if (state.news.length > 25) state.news.pop();
+}
+
+function addSocialPost(handle, text, sentiment = "neutral") {
+  const likes = 40 + Math.floor(Math.random() * 1400);
+  const rts = 5 + Math.floor(Math.random() * 250);
+  state.social.unshift({
+    week: state.week + 1,
+    handle,
+    text,
+    likes,
+    rts,
+    sentiment
+  });
+  if (state.social.length > 30) state.social.pop();
+}
+
+function generateInitialMedia() {
+  const ut = getUserTeam();
+  addNews(
+    `BOMBA İDDİA: ${ut.name} transferde gaza bastı!`,
+    `Yeni sezon öncesi ${ut.name} yönetimi teknik heyetin raporu doğrultusunda pazarlık masasına oturmaya hazırlanıyor. Bütçe: €${ut.budget.toFixed(1)}M.`,
+    "SON DAKİKA"
+  );
+  addSocialPost(`@${ut.short.toLowerCase()}tayfa_58`, `Bu sene ${ut.name} yönetimi iyi transfer yapmazsa işimiz zor, hocaya güveniyoruz!`);
+  addSocialPost(`@futbol_dedektifi`, `Süper Lig'de son 4 takımın küme düşecek olması alt sıraları alev topuna çevirecek.`);
 }
 
 function openClubSelect() {
@@ -75,6 +113,8 @@ function startNewGame(teamId) {
   state.userTeamId = teamId;
   state.week = 0;
   state.tactics = { strategy: 5, aggression: 5, intensity: 5 };
+  state.news = [];
+  state.social = [];
   state.teams = SUPER_LIG_TEAMS.map(t => ({
     ...t,
     played: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0,
@@ -82,6 +122,7 @@ function startNewGame(teamId) {
   }));
   state.fixtures = buildRoundRobinFixtures(state.teams);
   generateCup();
+  generateInitialMedia();
   saveGameToLocal(false);
   updateHub();
   showScreen("hub-screen");
@@ -96,7 +137,10 @@ function updateHub() {
 
   const fixtureCard = document.getElementById("hub-fixture-card");
   if (state.week >= state.fixtures.length) {
-    fixtureCard.innerHTML = "Sezon Tamamlandı! Tebrikler.";
+    const sorted = sortStandings(state.teams);
+    const pos = sorted.findIndex(t => t.id === ut.id) + 1;
+    const relText = pos > sorted.length - 4 ? "<br><span style='color:#cc0000;'>Küme Düştünüz!</span>" : "<br><span style='color:#006600;'>Ligde Kaldınız!</span>";
+    fixtureCard.innerHTML = `Sezon Tamamlandı! Lig Sırası: #${pos}${relText}`;
     document.getElementById("hub-next-match").textContent = "Sezon Sonu";
   } else {
     const round = state.fixtures[state.week];
@@ -212,9 +256,7 @@ function startNextMatch() {
   const m = round.find(x => x.home === ut.id || x.away === ut.id);
   const home = getTeam(m.home), away = getTeam(m.away);
 
-  liveMatch = {
-    fixture: m, home, away, min: 0, hScore: 0, aScore: 0, events: []
-  };
+  liveMatch = { fixture: m, home, away, min: 0, hScore: 0, aScore: 0 };
   matchPaused = false;
 
   document.getElementById("match-stadium").textContent = home.stadium;
@@ -250,9 +292,8 @@ function tickMatch() {
 
   const hPow = getTeamPower(liveMatch.home, liveMatch.home.id === state.userTeamId ? state.tactics : null) + 3;
   const aPow = getTeamPower(liveMatch.away, liveMatch.away.id === state.userTeamId ? state.tactics : null);
-  const goalChance = 0.032;
 
-  if (Math.random() < goalChance) {
+  if (Math.random() < 0.032) {
     const isHome = Math.random() < (hPow / (hPow + aPow));
     const scorerTeam = isHome ? liveMatch.home : liveMatch.away;
     const pool = scorerTeam.players.filter(p => p.role === "xi" && p.pos !== "GK");
@@ -293,7 +334,22 @@ function closeMatchScreen() {
   fixture.aScore = aScore;
   applyMatchTableResult(home, away, hScore, aScore);
 
-  // Haftanın diğer maçlarını simüle et
+  const ut = getUserTeam();
+  const isUserHome = home.id === ut.id;
+  const userGoals = isUserHome ? hScore : aScore;
+  const oppGoals = isUserHome ? aScore : hScore;
+  const opp = isUserHome ? away : home;
+
+  if (userGoals > oppGoals) {
+    addSocialPost(`@${ut.short.toLowerCase()}ruhu`, `Helal olsun çocuklar! ${opp.name} karşısında ${hScore}-${aScore} tertemiz galibiyet! 🔥`);
+    addNews(`${ut.name} fırtına gibi esti!`, `${home.name} - ${away.name} maçı ${hScore}-${aScore} bitti. Taraftarlar hocayı ayakta alkışladı.`, "MAÇ SONU");
+  } else if (userGoals < oppGoals) {
+    addSocialPost(`@${ut.short.toLowerCase()}taraftar`, `${opp.name} maçında bu oyun yakışmadı hoca! Acil taktik ve transfer şart.`);
+    addNews(`${ut.name}'da alarm zilleri`, `${home.name} - ${away.name} karşılaşmasından ${hScore}-${aScore} ayrılan ${ut.name}'da eleştiriler yükseldi.`, "KULİS");
+  } else {
+    addSocialPost(`@tribun_sesi`, `${home.name} ile ${away.name} ${hScore}-${aScore} berabere kaldı. İki takım da 1 puana razı.`);
+  }
+
   state.fixtures[state.week].forEach(m => {
     if (!m.played) {
       const h = getTeam(m.home), a = getTeam(m.away);
@@ -311,13 +367,19 @@ function closeMatchScreen() {
   showScreen("hub-screen");
 }
 
-/* STANDINGS, STATS, TRANSFERS, CUP */
+/* STANDINGS (SON 4 KÜME DÜŞER) */
 function openStandings() {
   const ut = getUserTeam();
   const sorted = sortStandings(state.teams);
+  const relStart = sorted.length - 4;
   document.getElementById("full-standings-table").innerHTML =
     `<tr><th>#</th><th>Club</th><th>Pts</th><th>G</th><th>W</th><th>D</th><th>L</th><th>Gf</th><th>Ga</th></tr>` +
-    sorted.map((t, i) => `<tr class="${t.id === ut.id ? 'user-row' : ''}"><td>${i + 1}</td><td>${t.name}</td><td>${t.pts}</td><td>${t.played}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}</td><td>${t.ga}</td></tr>`).join("");
+    sorted.map((t, i) => {
+      const classes = [];
+      if (t.id === ut.id) classes.push("user-row");
+      if (i >= relStart) classes.push("relegation-row");
+      return `<tr class="${classes.join(" ")}"><td>${i + 1}</td><td>${t.name}${i >= relStart ? " (D)" : ""}</td><td>${t.pts}</td><td>${t.played}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}</td><td>${t.ga}</td></tr>`;
+    }).join("");
   showScreen("standings-screen");
 }
 
@@ -331,80 +393,113 @@ function openStats() {
   showScreen("stats-screen");
 }
 
+/* PAZARLIKLI TRANSFERLER */
 function openTransfers() {
   const ut = getUserTeam();
   document.getElementById("transfer-header").textContent = `Transfers (Bütçe: €${ut.budget.toFixed(1)}M)`;
   const rows = [];
   state.teams.filter(t => t.id !== ut.id).forEach(t => {
-    t.players.slice(0, 2).forEach(p => {
-      rows.push(`<tr><td>${p.name}</td><td>${p.pos}</td><td>${t.name}</td><td>€${p.price}M</td><td><button class="coach-btn" onclick="buyPlayer('${t.id}','${p.id}')">Buy</button></td></tr>`);
+    t.players.slice(0, 3).forEach(p => {
+      rows.push(`<tr><td>${p.name}</td><td>${p.pos}</td><td>${t.name}</td><td>€${p.price}M</td><td><button class="coach-btn" onclick="openNegotiation('${t.id}','${p.id}')">Pazarlık</button></td></tr>`);
     });
   });
-  document.getElementById("transfers-table").innerHTML = `<tr><th>Name</th><th>Pos</th><th>Club</th><th>Price</th><th>Action</th></tr>` + rows.join("");
+  document.getElementById("transfers-table").innerHTML = `<tr><th>Name</th><th>Pos</th><th>Club</th><th>Piyasa</th><th>İşlem</th></tr>` + rows.join("");
   showScreen("transfers-screen");
 }
 
-function buyPlayer(fromTeamId, playerId) {
-  const ut = getUserTeam();
+function openNegotiation(fromTeamId, playerId) {
   const ft = getTeam(fromTeamId);
-  const idx = ft.players.findIndex(p => p.id === playerId);
-  if (idx === -1) return;
-  const p = ft.players[idx];
-  if (ut.budget < p.price) return alert("Yetersiz bütçe!");
-  ut.budget -= p.price;
-  ft.players.splice(idx, 1);
-  p.role = "sub";
-  ut.players.push(p);
-  alert(`${p.name} transfer edildi!`);
-  openTransfers();
+  const p = ft.players.find(x => x.id === playerId);
+  if (!p) return;
+  const minFee = Number((p.price * (0.9 + Math.random() * 0.25)).toFixed(1));
+  const minWage = Number((0.4 + p.price * 0.08).toFixed(1));
+  activeNego = { fromTeamId, playerId, p, ft, minFee, minWage, attempts: 0 };
+
+  document.getElementById("nego-player-info").textContent = `${p.name} (${p.pos}) — ${ft.name} | Piyasa: €${p.price}M`;
+  document.getElementById("nego-offer-input").value = p.price;
+  document.getElementById("nego-wage-input").value = minWage;
+  document.getElementById("nego-status").textContent = `${ft.name} yönetimi ve oyuncu menajeri masada. Teklifinizi verin.`;
+  document.getElementById("nego-modal").style.display = "flex";
 }
 
-function generateCup() {
-  const top8 = state.teams.slice(0, 8);
-  state.cup = [
-    `${top8[0].name} vs ${top8[7].name}`,
-    `${top8[1].name} vs ${top8[6].name}`,
-    `${top8[2].name} vs ${top8[5].name}`,
-    `${top8[3].name} vs ${top8[4].name}`
-  ];
+function closeNegoModal() {
+  document.getElementById("nego-modal").style.display = "none";
+  activeNego = null;
 }
 
-function openCup() {
-  document.getElementById("cup-bracket-box").innerHTML =
-    `<h3>Çeyrek Final Eşleşmeleri</h3><br>` + state.cup.map(m => `<div style="margin:8px;padding:8px;background:#fff;border:2px inset #ccc;">${m}</div>`).join("");
-  showScreen("cup-screen");
+function submitNegotiationOffer() {
+  if (!activeNego) return;
+  const ut = getUserTeam();
+  const offer = Number(document.getElementById("nego-offer-input").value);
+  const wage = Number(document.getElementById("nego-wage-input").value);
+  const statusEl = document.getElementById("nego-status");
+
+  if (offer > ut.budget) {
+    statusEl.textContent = `Yetersiz bütçe! Kasanızda sadece €${ut.budget.toFixed(1)}M var.`;
+    return;
+  }
+
+  activeNego.attempts++;
+  const { ft, p, minFee, minWage } = activeNego;
+
+  if (offer >= minFee && wage >= minWage) {
+    ut.budget -= offer;
+    const idx = ft.players.findIndex(x => x.id === p.id);
+    ft.players.splice(idx, 1);
+    p.role = "sub";
+    ut.players.push(p);
+
+    addNews(
+      `RESMEN AÇIKLANDI: ${p.name}, ${ut.name}'da!`,
+      `${ut.name}, ${ft.name} forması giyen ${p.name} için €${offer.toFixed(1)}M bonservis ve yıllık €${wage.toFixed(1)}M maaş karşılığında anlaşmaya vardı.`,
+      "İMZA"
+    );
+    addSocialPost(`@${ut.short.toLowerCase()}haber`, `🚨 ${p.name} resmen ${ut.name}'da! €${offer.toFixed(1)}M bonservis ödendi. Hayırlı olsun!`);
+    alert(`Anlaşma sağlandı! ${p.name} artık ${ut.name} kadrosunda.`);
+    closeNegoModal();
+    openTransfers();
+    return;
+  }
+
+  if (activeNego.attempts >= 3) {
+    addNews(
+      `${p.name} transferi yattı!`,
+      `${ut.name} ile ${ft.name} arasındaki ${p.name} pazarlıkları olumsuz sonuçlandı.`,
+      "KULİS"
+    );
+    addSocialPost(`@transfer_gurmesi`, `${ut.name} yönetimi ${p.name} için ${ft.name} ile anlaşamadı, taraftar tepkili.`);
+    alert("Kulüp pazarlıktan çekildi! Görüşme sona erdi.");
+    closeNegoModal();
+    return;
+  }
+
+  let msg = "";
+  if (offer < minFee) {
+    msg += `${ft.name}: "Bonservis düşük. En az €${minFee.toFixed(1)}M civarı bekliyoruz." `;
+  }
+  if (wage < minWage) {
+    msg += `Menajer: "Oyuncu yıllık en az €${minWage.toFixed(1)}M istiyor."`;
+  }
+  statusEl.textContent = msg + ` (Kalan hak: ${3 - activeNego.attempts})`;
 }
 
-/* SAVE / LOAD */
-function saveGameToLocal(notify) {
-  localStorage.setItem("actual_coach_sav", JSON.stringify(state));
-  if (notify) alert("Oyun kaydedildi!");
+/* GAZETE & SOSYAL MEDYA */
+function openNews() {
+  const box = document.getElementById("news-feed");
+  box.innerHTML = state.news.map(n => `
+    <div class="news-card">
+      <div class="news-meta">Hafta ${n.week} | ${n.tag}</div>
+      <div class="news-headline">${n.headline}</div>
+      <div>${n.body}</div>
+    </div>
+  `).join("") || "<p>Henüz haber yok.</p>";
+  showScreen("news-screen");
 }
 
-function loadGameFromLocal() {
-  const raw = localStorage.getItem("actual_coach_sav");
-  if (!raw) return alert("Kayıtlı oyun bulunamadı.");
-  state = JSON.parse(raw);
-  updateHub();
-  showScreen("hub-screen");
-}
-
-function exportSaveFile() {
-  const blob = new Blob([JSON.stringify(state)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `${getUserTeam().short.toLowerCase()}_season.sav`;
-  a.click();
-}
-
-function importSaveFile(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    state = JSON.parse(e.target.result);
-    updateHub();
-    showScreen("hub-screen");
-  };
-  reader.readAsText(file);
-}
+function openSocial() {
+  const box = document.getElementById("social-feed");
+  box.innerHTML = state.social.map(s => `
+    <div class="tweet-card">
+      <div class="tweet-header">
+        <span class="tweet-user">${s.handle}</span>
+        
