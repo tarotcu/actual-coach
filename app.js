@@ -47,47 +47,96 @@ function showInfoModal(type) {
   const body = document.getElementById("modal-body");
   if (type === "about") {
     title.textContent = "About COACH";
-    body.innerHTML = "<b>Actual Coach — Trendyol Süper Lig</b><br><br>Klasik Windows 98 / 2000 COACH arayüzünün pazarlıklı transfer, spor gazetesi ve taraftar sosyal medya destekli sürümü.";
+    body.innerHTML = "<b>Actual Coach — Trendyol Süper Lig</b><br><br>Klasik Windows 98 / 2000 COACH arayüzünün pazarlıklı transfer, spor gazetesi ve Türk futbol Twitter'ı destekli sürümü.";
   } else {
     title.textContent = "Help";
-    body.innerHTML = "1. Kulüp seç ve kariyerine başla.<br>2. <b>Team</b> ekranından ilk 11 ve 3 taktik çubuğunu ayarla.<br>3. <b>Transfers</b> bölümünden kulüplerle bonservis ve maaş pazarlığı yap.<br>4. <b>Gazete</b> ve <b>Sosyal Medya</b> ekranlarından gündemi takip et.<br>5. Puan durumunda <b>son 4 takım küme düşer</b> (kırmızı satırlar).";
+    body.innerHTML = "1. Kulüp seç ve kariyerine başla.<br>2. <b>Team</b> ekranından ilk 11 ve 3 taktik çubuğunu ayarla.<br>3. Büyük takımlar Anadolu'ya karşı iç sahada %80, deplasmanda %70 şansla başlar; taktiğin bu oranı değiştirir.<br>4. <b>Gazete</b> ve <b>Sosyal Medya</b> ekranlarından gündemi takip et.<br>5. Puan durumunda <b>son 4 takım küme düşer</b>.";
   }
   modal.style.display = "flex";
 }
 
 function addNews(headline, body, tag = "TRANSFER") {
+  if (!state.news) state.news = [];
   state.news.unshift({
     week: state.week + 1,
     tag,
     headline,
     body
   });
-  if (state.news.length > 25) state.news.pop();
+  if (state.news.length > 30) state.news.pop();
 }
 
-function addSocialPost(handle, text, sentiment = "neutral") {
-  const likes = 40 + Math.floor(Math.random() * 1400);
-  const rts = 5 + Math.floor(Math.random() * 250);
+function addSocialPost(handle, text) {
+  if (!state.social) state.social = [];
+  const likes = 120 + Math.floor(Math.random() * 4800);
+  const rts = 15 + Math.floor(Math.random() * 900);
   state.social.unshift({
     week: state.week + 1,
     handle,
     text,
     likes,
-    rts,
-    sentiment
+    rts
   });
-  if (state.social.length > 30) state.social.pop();
+  if (state.social.length > 40) state.social.pop();
 }
 
 function generateInitialMedia() {
   const ut = getUserTeam();
+  if (!ut) return;
   addNews(
     `BOMBA İDDİA: ${ut.name} transferde gaza bastı!`,
-    `Yeni sezon öncesi ${ut.name} yönetimi teknik heyetin raporu doğrultusunda pazarlık masasına oturmaya hazırlanıyor. Bütçe: €${ut.budget.toFixed(1)}M.`,
+    `Yeni sezon öncesi ${ut.name} yönetimi teknik heyetin raporu doğrultusunda pazarlık masasına oturuyor. Kasada €${ut.budget.toFixed(1)}M var.`,
     "SON DAKİKA"
   );
-  addSocialPost(`@${ut.short.toLowerCase()}tayfa_58`, `Bu sene ${ut.name} yönetimi iyi transfer yapmazsa işimiz zor, hocaya güveniyoruz!`);
-  addSocialPost(`@futbol_dedektifi`, `Süper Lig'de son 4 takımın küme düşecek olması alt sıraları alev topuna çevirecek.`);
+  addNews(
+    `Süper Lig'de ateş hattı uyarısı!`,
+    `Bu sezon son 4 takımın doğrudan küme düşecek olması Anadolu kulüplerini alarma geçirdi. İlk haftadan her puan altın değerinde.`,
+    "GÜNDEM"
+  );
+  addSocialPost(`@${ut.short.toLowerCase()}tayfa_`, `Beyler bu sene ${ut.name} için tamam mı devam mı senesi. Hoca düzgün 11 çıkarırsa yürürüz, yoksa Twitter yanar.`);
+  addSocialPost(`@futbol_delisi_`, `Büyük takımlar iç sahada %80, deplasmanda %70 favori diyorlar da Anadolu deplasmanı bu belli olmaz, hocanın taktiği çözer işi.`);
+  addSocialPost(`@transfer_duyuru`, `🚨 ÖZEL | ${ut.name} yönetimi listeyi hazırladı. İlk hedef pazarlık masasında bonservisi aşağı çekmek.`);
+}
+
+// Gerçekçi Twitter diliyle maç sonu tepkileri
+function pushMatchTwitterReactions(ut, opp, home, away, hScore, aScore, userGoals, oppGoals) {
+  const tag = ut.short.toLowerCase();
+  if (userGoals > oppGoals) {
+    const winTweets = [
+      `HOCA NE YAPTIN SEN YA?? ${opp.name} karşısında prime Barça gibi top oynadık. Şu taktikle heykelini dikin hocam!!`,
+      `Uyuyamıyorum, ${hScore}-${aScore} galibiyetin keyfinden sabaha kadar buradayız. ${ut.name} bu ligin sefiridir 🔥`,
+      `Kötü oynarken bile kazanmayı öğrenmek şampiyonluk alametidir. Helal olsun çocuklar, liderlik yakışıyor!`,
+      `Maç öncesi "deplasmanda zor" diyenlere ${userGoals}-${oppGoals} cevabımızdır. Susun ve izleyin.`
+    ];
+    addSocialPost(`@${tag}_ruhu`, winTweets[Math.floor(Math.random() * winTweets.length)]);
+    addSocialPost(`@tribun_abisi`, `Şükürler olsun yüzümüz güldü. Haftaya da aynı tempo, sakın rehavete kapılmayın.`);
+    addNews(
+      `${ut.name} ŞOV YAPTI: ${hScore}-${aScore}!`,
+      `${home.name} - ${away.name} maçında ${ut.name} sahadan 3 puanla ayrıldı. Taraftar sosyal medyada hocaya övgü yağdırdı.`,
+      "MANŞET"
+    );
+  } else if (userGoals < oppGoals) {
+    const loseTweets = [
+      `BÖYLE FUTBOL OLMAZ OLSUN! ${opp.name} maçında takım sahada yürüdü, hoca bu taktik şaka mı?? İSTİFA!`,
+      `Yeter artık ya, her hafta aynı senaryo. Yönetimin de hocanın da acil hesap vermesi lazım. ${hScore}-${aScore} nedir?!`,
+      `Kaleye şut çekmeden maç bitirdik. Biz niye izliyoruz bu takımı? Acil transfer ve kadro dışı şart.`,
+      `Sabır taşı çatladı artık! İlk 11'deki tercihler rezalet, maçı kenardan seyretti resmen.`
+    ];
+    addSocialPost(`@${tag}_isyan`, loseTweets[Math.floor(Math.random() * loseTweets.length)]);
+    addSocialPost(`@taktik_uzmani`, `${opp.name} karşısında bu kadar açık oynarsan cezasını keserler. Orta saha tamamen çöktü.`);
+    addNews(
+      `${ut.name}'DA DEPREM! ${hScore}-${aScore}`,
+      `${opp.name} karşısında ağır darbe alan ${ut.name}'da taraftarlar sosyal medyada yönetimi ve hocayı topa tuttu.`,
+      "KULİS"
+    );
+  } else {
+    addSocialPost(`@${tag}_gercekleri`, `2 puanı resmen çöpe attık. ${hScore}-${aScore} nedir ya, şunları yenemiyorsan neye oynuyorsun?`);
+    addNews(
+      `${ut.name} 1 puana razı oldu`,
+      `${home.name} - ${away.name} mücadelesi ${hScore}-${aScore} sona erdi. Kaçan fırsatlar gündem oldu.`,
+      "MAÇ SONU"
+    );
+  }
 }
 
 function openClubSelect() {
@@ -147,7 +196,9 @@ function updateHub() {
     const m = round.find(x => x.home === ut.id || x.away === ut.id);
     if (m) {
       const h = getTeam(m.home), a = getTeam(m.away);
-      fixtureCard.innerHTML = `${h.name} vs ${a.name}<br><small>${h.stadium}</small>`;
+      const hProb = Math.round(calculateWinProbability(h, a, ut.id, state.tactics) * 100);
+      const myProb = m.home === ut.id ? hProb : (100 - hProb);
+      fixtureCard.innerHTML = `${h.name} vs ${a.name}<br><small>${h.stadium} | Kazanma İhtimalin: %${myProb}</small>`;
       document.getElementById("hub-next-match").textContent = `Hafta ${state.week + 1}: ${h.short} - ${a.short}`;
     }
   }
@@ -255,8 +306,9 @@ function startNextMatch() {
   const round = state.fixtures[state.week];
   const m = round.find(x => x.home === ut.id || x.away === ut.id);
   const home = getTeam(m.home), away = getTeam(m.away);
+  const hWinProb = calculateWinProbability(home, away, ut.id, state.tactics);
 
-  liveMatch = { fixture: m, home, away, min: 0, hScore: 0, aScore: 0 };
+  liveMatch = { fixture: m, home, away, min: 0, hScore: 0, aScore: 0, hWinProb };
   matchPaused = false;
 
   document.getElementById("match-stadium").textContent = home.stadium;
@@ -290,11 +342,9 @@ function tickMatch() {
   liveMatch.min++;
   document.getElementById("match-time").textContent = `Time: ${liveMatch.min}'`;
 
-  const hPow = getTeamPower(liveMatch.home, liveMatch.home.id === state.userTeamId ? state.tactics : null) + 3;
-  const aPow = getTeamPower(liveMatch.away, liveMatch.away.id === state.userTeamId ? state.tactics : null);
-
-  if (Math.random() < 0.032) {
-    const isHome = Math.random() < (hPow / (hPow + aPow));
+  const goalChance = 0.033;
+  if (Math.random() < goalChance) {
+    const isHome = Math.random() < liveMatch.hWinProb;
     const scorerTeam = isHome ? liveMatch.home : liveMatch.away;
     const pool = scorerTeam.players.filter(p => p.role === "xi" && p.pos !== "GK");
     const scorer = pool[Math.floor(Math.random() * pool.length)] || scorerTeam.players[0];
@@ -302,7 +352,7 @@ function tickMatch() {
     scorer.goals++;
     document.getElementById("sb-score").textContent = `${liveMatch.hScore} : ${liveMatch.aScore}`;
     logMatchEvent(`${liveMatch.min}'  ${scorer.name} ${liveMatch.hScore}:${liveMatch.aScore}`, "ev-goal");
-  } else if (Math.random() < 0.025) {
+  } else if (Math.random() < 0.025 + getTacticModifier(state.tactics).cardRisk) {
     const t = Math.random() < 0.5 ? liveMatch.home : liveMatch.away;
     const p = t.players[Math.floor(Math.random() * 11)];
     p.yc++;
@@ -340,15 +390,7 @@ function closeMatchScreen() {
   const oppGoals = isUserHome ? aScore : hScore;
   const opp = isUserHome ? away : home;
 
-  if (userGoals > oppGoals) {
-    addSocialPost(`@${ut.short.toLowerCase()}ruhu`, `Helal olsun çocuklar! ${opp.name} karşısında ${hScore}-${aScore} tertemiz galibiyet! 🔥`);
-    addNews(`${ut.name} fırtına gibi esti!`, `${home.name} - ${away.name} maçı ${hScore}-${aScore} bitti. Taraftarlar hocayı ayakta alkışladı.`, "MAÇ SONU");
-  } else if (userGoals < oppGoals) {
-    addSocialPost(`@${ut.short.toLowerCase()}taraftar`, `${opp.name} maçında bu oyun yakışmadı hoca! Acil taktik ve transfer şart.`);
-    addNews(`${ut.name}'da alarm zilleri`, `${home.name} - ${away.name} karşılaşmasından ${hScore}-${aScore} ayrılan ${ut.name}'da eleştiriler yükseldi.`, "KULİS");
-  } else {
-    addSocialPost(`@tribun_sesi`, `${home.name} ile ${away.name} ${hScore}-${aScore} berabere kaldı. İki takım da 1 puana razı.`);
-  }
+  pushMatchTwitterReactions(ut, opp, home, away, hScore, aScore, userGoals, oppGoals);
 
   state.fixtures[state.week].forEach(m => {
     if (!m.played) {
@@ -435,71 +477,4 @@ function submitNegotiationOffer() {
   const statusEl = document.getElementById("nego-status");
 
   if (offer > ut.budget) {
-    statusEl.textContent = `Yetersiz bütçe! Kasanızda sadece €${ut.budget.toFixed(1)}M var.`;
-    return;
-  }
-
-  activeNego.attempts++;
-  const { ft, p, minFee, minWage } = activeNego;
-
-  if (offer >= minFee && wage >= minWage) {
-    ut.budget -= offer;
-    const idx = ft.players.findIndex(x => x.id === p.id);
-    ft.players.splice(idx, 1);
-    p.role = "sub";
-    ut.players.push(p);
-
-    addNews(
-      `RESMEN AÇIKLANDI: ${p.name}, ${ut.name}'da!`,
-      `${ut.name}, ${ft.name} forması giyen ${p.name} için €${offer.toFixed(1)}M bonservis ve yıllık €${wage.toFixed(1)}M maaş karşılığında anlaşmaya vardı.`,
-      "İMZA"
-    );
-    addSocialPost(`@${ut.short.toLowerCase()}haber`, `🚨 ${p.name} resmen ${ut.name}'da! €${offer.toFixed(1)}M bonservis ödendi. Hayırlı olsun!`);
-    alert(`Anlaşma sağlandı! ${p.name} artık ${ut.name} kadrosunda.`);
-    closeNegoModal();
-    openTransfers();
-    return;
-  }
-
-  if (activeNego.attempts >= 3) {
-    addNews(
-      `${p.name} transferi yattı!`,
-      `${ut.name} ile ${ft.name} arasındaki ${p.name} pazarlıkları olumsuz sonuçlandı.`,
-      "KULİS"
-    );
-    addSocialPost(`@transfer_gurmesi`, `${ut.name} yönetimi ${p.name} için ${ft.name} ile anlaşamadı, taraftar tepkili.`);
-    alert("Kulüp pazarlıktan çekildi! Görüşme sona erdi.");
-    closeNegoModal();
-    return;
-  }
-
-  let msg = "";
-  if (offer < minFee) {
-    msg += `${ft.name}: "Bonservis düşük. En az €${minFee.toFixed(1)}M civarı bekliyoruz." `;
-  }
-  if (wage < minWage) {
-    msg += `Menajer: "Oyuncu yıllık en az €${minWage.toFixed(1)}M istiyor."`;
-  }
-  statusEl.textContent = msg + ` (Kalan hak: ${3 - activeNego.attempts})`;
-}
-
-/* GAZETE & SOSYAL MEDYA */
-function openNews() {
-  const box = document.getElementById("news-feed");
-  box.innerHTML = state.news.map(n => `
-    <div class="news-card">
-      <div class="news-meta">Hafta ${n.week} | ${n.tag}</div>
-      <div class="news-headline">${n.headline}</div>
-      <div>${n.body}</div>
-    </div>
-  `).join("") || "<p>Henüz haber yok.</p>";
-  showScreen("news-screen");
-}
-
-function openSocial() {
-  const box = document.getElementById("social-feed");
-  box.innerHTML = state.social.map(s => `
-    <div class="tweet-card">
-      <div class="tweet-header">
-        <span class="tweet-user">${s.handle}</span>
-        
+ 
